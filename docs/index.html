@@ -176,10 +176,13 @@ function preview(t,choice){
   get('#visual').replaceChildren(...nodes)
   get('#legend').textContent=csv?(selected?'Green shows the IDs your CSV should contain. Order 33 stays out.':'Green shows the 10 orders on page two. Which IDs should make it into the file?'):t.guard
 }
+let copyVersion=0
 function selectTicket(index){
   const t=tickets[index]
+  copyVersion+=1
   preview(t)
   get('#output').hidden=true
+  get('#status').textContent=''
   get('#ticket').textContent=t.title
   get('#setup').textContent=t.setup
   get('#question').textContent=t.question
@@ -253,11 +256,12 @@ get('#save').onclick=()=>{
 get('#copy').onclick=async()=>{
   const field=get('#prompt')
   const text=field.value
+  const version=copyVersion
   try {
     await navigator.clipboard.writeText(text)
-    if(field.value===text) get('#status').textContent='Prompt copied.'
+    if(version===copyVersion&&field.value===text) get('#status').textContent='Prompt copied.'
   } catch {
-    if(field.value!==text) return
+    if(version!==copyVersion||field.value!==text) return
     field.focus()
     field.select()
     get('#status').textContent='Text selected. Use your device’s Copy command.'
