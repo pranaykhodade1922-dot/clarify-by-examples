@@ -1,151 +1,106 @@
-![Clarify by Example. A CSV export could include ten visible rows or all thirty-two matches.](docs/banner.svg)
+![Clarify by Example — Should a CSV include 10 visible rows or all 32 matches?](docs/banner.svg)
 
 [![Checks](https://github.com/Afnan-0206/clarify-by-examples/actions/workflows/checks.yml/badge.svg)](https://github.com/Afnan-0206/clarify-by-examples/actions/workflows/checks.yml)
-[![Source](https://img.shields.io/badge/main-v3.0.0-176b54)](skills/clarify-by-example/SKILL.md)
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-SKILL.md-405883)](skills/clarify-by-example/SKILL.md)
+[![Good first issues](https://img.shields.io/github/issues/Afnan-0206/clarify-by-examples/good%20first%20issue?color=176b54&label=good%20first%20issues)](https://github.com/Afnan-0206/clarify-by-examples/contribute)
 
 # Clarify by Example
 
-**Turn a vague ticket into a regression test.** Your coding assistant checks the project, asks one concrete question if a decision is missing, then uses your answer to check the fix.
+**Turn an unclear ticket into a regression test.** This skill guides your coding assistant to check the project for an answer, ask a focused question when a decision is missing, and test the agreed behavior when you request implementation.
 
-[Try without installing](#try-without-installing) · [Install in your editor](#install) · [See the evidence](evaluations/RESULTS.md) · [Report a confusing result](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose)
+[Try it](#try-it) · [Install](#install) · [Run a test](#run-a-test) · [Find a first issue](https://github.com/Afnan-0206/clarify-by-examples/contribute) · [Report a problem](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose)
 
-> **You** · Fix CSV export. Users say rows are missing.
+## Try it
+
+A customer reports missing orders in a CSV. Both implementations produce a valid file. Which one is right?
+
+> **Assistant** 32 orders match the filter, but page two shows 10. Which orders belong in the export?
 >
-> **Assistant** · If 32 orders match the filter and 10 are visible, should the export include all 32 or only those 10?
+> **You** All 32, regardless of the page.
 >
-> **You** · All 32.
->
-> **Acceptance check** · Export from page two. Every matching order appears once, no excluded order appears, and switching pages leaves the result unchanged.
+> **Test** Export from pages one and two. Each file must contain IDs 1–32 exactly once and exclude ID 33.
 
-If your project already defines the rule, the assistant skips the question.
+Checking the row count alone would miss a duplicate that replaced a valid order.
 
-## Try without installing
-
-**In a browser** — Open [docs/index.html](docs/index.html) on GitHub, click **Download raw file** and open the saved file in a browser. Choose a sample to compare two implementations. Or expand **Try your own ticket** to prepare a prompt and download a decision file. The page works offline. Your coding assistant interprets the prompt. The browser checks the file format only.
-
-### Keep a decision across edits
-
-Ask your assistant to “Save this confirmed rule in docs/clarify, connect the examples to the real feature and run the regression test.” Use synthetic inputs. Review saved expectations before committing.
-
-Try the included [export test](skills/clarify-by-example/examples/export.test.mjs) in a clone with Node 22+ and no dependencies.
-
-```sh
-npm run regression
-```
-
-All three cases should pass. To see why they matter, run `node --test tools/decision.test.mjs`. It checks that the runner rejects both page-only results and the right number of wrong IDs.
-
-[Connect a project test](docs/connect.md) · [Review changes in CI](docs/pull-requests.md)
-
-**In any chat** — Paste this standalone prompt for a preview of the method.
-
-```text
-Ticket: Merge duplicate contacts by email.
-A was updated on Tuesday, B on Monday of the same week. They share an email.
-For [A, B] the customer wants A. Two rules still fit.
-Ask one question using the reversed order to tell those rules apart.
-Wait for my answer. Then give both input orders, expected winners and
-one case that must stay unchanged. Don't edit files.
-```
-
-Answer **“Keep the most recently updated contact.”** Expect A in both orders. If you pick **“Keep the first row”**, the reversed upload should keep B. The installed skill also looks for answers in your project.
-
-## Install
-
-Choose your assistant. Use a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_install) signed into an account with access to this repository. No API key, package install or background service is needed for the skill.
-
-**Codex**
-
-```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent codex --scope user
-```
-
-**Claude Code**
-
-```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent claude-code --scope user
-```
-
-**Cursor or GitHub Copilot** — Run one command from your project root. Both use the same project folder, so install once if you use both.
-
-```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent cursor --scope project
-```
-
-```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent github-copilot --scope project
-```
-
-Start a fresh agent chat and say “Use clarify-by-example to check this ticket for a missing decision.” Check your editor's skill support if it does not appear. [See the install checks and their limits](docs/adoption.md#what-we-tested).
+**[Download the offline playground](https://github.com/Afnan-0206/clarify-by-examples/raw/refs/heads/main/docs/index.html)** and open the saved HTML file in a browser. Choose a rule to see which implementation passes. Try exports, duplicate contacts or discounts. The [playground source](docs/index.html) runs locally without a model or account. Custom tickets generate prompts for your assistant.
 
 <details>
-<summary>Install manually or limit installation to one project</summary>
+<summary>Try the method in any chat without downloading anything</summary>
 
-For v3, [download main](https://github.com/Afnan-0206/clarify-by-examples/archive/refs/heads/main.zip) and extract it, or use a clone. Copy the entire [skill folder](skills/clarify-by-example) into the directory below. Older release archives contain the version shown on their tag.
+```text
+Merge duplicate contacts by email. A was updated Tuesday and B on Monday
+of the same week. In the file [A, B], the customer wants A.
+Ask one question using [B, A] to distinguish two possible rules.
+Wait for my answer, then give the expected winner for both input orders
+and one case that must stay unchanged. Do not edit files.
+```
 
-| Assistant | For your user | For one project |
-| --- | --- | --- |
-| Codex | `~/.agents/skills/` | `.agents/skills/` |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
-| Cursor or GitHub Copilot | Use the project option | `.agents/skills/` |
-
-On Windows, `~` means your user folder. The resulting path should end in `clarify-by-example/SKILL.md`. Keep the examples, scripts and references alongside it. If you have a previous copy, back up local edits first and avoid duplicate installations.
-
-With GitHub CLI, run the command from the target project and replace `--scope user` with `--scope project` for a project-only install.
+If the newest contact wins, both orders keep A. If the first row wins, reversing the input keeps B.
 
 </details>
 
-## Try it in a fresh session
+## Install
 
-Open a project and paste this read-only request in Codex. In Claude Code, replace `$clarify-by-example` with `/clarify-by-example`.
+Pick your assistant in the **[installation guide](docs/install.md)**. It includes copyable commands for the v3 snapshot and a manual option. The skill itself needs no Node.js installation.
+
+| Assistant | Suggested scope | Setup |
+| --- | --- | --- |
+| Codex | Your account | [Install for Codex](docs/install.md#codex) |
+| Claude Code | Your account | [Install for Claude Code](docs/install.md#claude-code) |
+| Cursor | Current project | [Install for Cursor](docs/install.md#cursor) |
+| GitHub Copilot | Current project | [Install for Copilot](docs/install.md#github-copilot) |
+
+Start a fresh chat in a project and try a read-only request.
 
 ```text
-$clarify-by-example quick
-We need to remove duplicate contacts from an import.
-Check the existing rules, then show me the one example that needs a decision.
-Do not edit files.
+Use clarify-by-example to review this ticket: “Fix missing rows in CSV exports.”
+Check our code and tests first. If the rule is already clear, show me where.
+Otherwise, ask one question using a concrete example. Don't edit files.
 ```
 
-To carry the answer through to code, say **“Implement that rule and add a regression test.”** For instance, if the newest update wins, reverse the two records in the test. That catches code which simply keeps the last row.
+Ready to implement? Ask **“Implement the agreed rule and add a regression test. Show what failed before the fix and what passed afterward.”**
 
-## Pick a mode
+## Troubleshooting
 
-The assistant can infer the mode. Use these words to narrow the task.
+If the skill is missing, check your installation scope and start a new chat. See [setup checks and common errors](docs/install.md#troubleshooting) for help with GitHub CLI, duplicate copies and PowerShell.
 
-| Mode | Prompt after the skill name |
-| --- | --- |
-| `quick` | What is the one missing decision in this ticket? |
-| `deep` | Fix the reporting date range and preserve the sync API. Test both callers. |
-| `review` | Review this diff for regressions. Show the input that breaks each affected path. |
-| `verify` | Check each acceptance criterion. Separate observed results from untested behavior. |
-| `audit` | Which defects would our passing tests still miss? |
+## Run a test
 
-Review, verification and audit stay read-only unless you request edits. To preserve a confirmed rule across sessions, ask the assistant to **save it in the project decision log**. [Decision memory](skills/clarify-by-example/references/decisions.md) is opt-in.
-
-## Run the demo without an AI assistant
-
-With Git and Node.js 22 or newer, run these commands in a terminal. The demo works locally after cloning. No `npm install` is needed.
+With Git and Node.js 22 or newer, run the sample without installing dependencies.
 
 ```sh
 git clone https://github.com/Afnan-0206/clarify-by-examples.git
 cd clarify-by-examples
-npm run demo
+npm run regression
 ```
 
-The first implementation intentionally fails the reversed-order case. The corrected one passes all three examples. The demo uses sample data and leaves your files alone.
+Expect three passing [export cases](skills/clarify-by-example/examples/export.json). Run `npm run demo` to see a different example where reversing a contact import exposes a bug. The first failure in that demo is intentional.
+
+To keep a rule across edits, ask the assistant to save the confirmed examples in `docs/clarify/` and connect them to the real feature. Saving decisions is optional. Your project needs its own tests to enforce them.
+
+[Connect a project test](docs/connect.md) · [Check pull requests](docs/pull-requests.md) · [How decisions are stored](skills/clarify-by-example/references/decisions.md)
+
+## Pick a mode
+
+The assistant can infer the mode, or you can name one in your request.
+
+| Mode | Example request |
+| --- | --- |
+| `quick` | Which example would settle this ticket? |
+| `deep` | Fix the reporting date range and test both callers. |
+| `review` | Which input would expose a regression in this diff? |
+| `verify` | Which acceptance criteria have we actually tested? |
+| `audit` | Which defects could our passing tests miss? |
 
 ## Explore
 
-- **Worked examples** · [API retries](skills/clarify-by-example/examples/api-requirements.md) · [Customer imports](skills/clarify-by-example/examples/database-requirements.md) · [Discounts](skills/clarify-by-example/examples/business-logic.md) · [Shared queries](skills/clarify-by-example/examples/shared-query.md)
-- **How it works** · [Instructions](skills/clarify-by-example/SKILL.md) · [Optional comparison tool](skills/clarify-by-example/references/compare.md) · [Research](RESEARCH.md)
-- **Evidence** · [100 synthetic tickets and results](evaluations/RESULTS.md) · [Replay the pilot](evaluations/protocol.md) · [Contribute a case](CONTRIBUTING.md)
+- **Examples** · [API retries](skills/clarify-by-example/examples/api-requirements.md) · [Customer imports](skills/clarify-by-example/examples/database-requirements.md) · [Discounts](skills/clarify-by-example/examples/business-logic.md) · [Shared queries](skills/clarify-by-example/examples/shared-query.md)
+- **Internals** · [Skill instructions](skills/clarify-by-example/SKILL.md) · [Compare competing rules](skills/clarify-by-example/references/compare.md) · [Research](RESEARCH.md)
+- **Evidence** · [Pilot results](evaluations/RESULTS.md) · [Evaluation protocol](evaluations/protocol.md) · [Compatibility checks](docs/adoption.md#what-we-tested)
 
-The v2 pilot passed 100 of 100 synthetic tickets. A short prompt passed 99, and the baseline passed 98. This development set helped tune the skill. It cannot predict how much time your team will save.
+The v2 pilot passed 100 of 100 synthetic tickets, compared with 99 for a short prompt and 98 for the baseline. Those tickets helped tune v2. The results do not establish v3 performance on new projects.
 
-## Troubleshooting
+## Contribute
 
-- **Unknown `gh skill` command** — update GitHub CLI or use the manual install above.
-- **Repository not found** — check `gh auth status` and confirm your account can open this repository.
-- **Skill missing** — open a fresh session, check the folder depth and remove any duplicate copy only after saving your edits.
-- **PowerShell blocks npm scripts** — use `node tools/demo.mjs` from the cloned repository.
+[Browse beginner tasks](https://github.com/Afnan-0206/clarify-by-examples/contribute) or [see all open contribution requests](https://github.com/Afnan-0206/clarify-by-examples/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22help%20wanted%22). Each task explains where to start and how to check your work. Follow the [contributor guide](CONTRIBUTING.md) before opening a pull request.
+
+Found an unexpected result? [Share a small, synthetic example](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose) with the input, the outcome you expected and what happened instead.

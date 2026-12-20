@@ -9,9 +9,9 @@
   <rect x="595" y="16" width="580" height="258" fill="url(#dots)"/>
   <g font-family="Arial,Helvetica,sans-serif">
     <path d="M57 66h37m-37 10h24" stroke="#65e5b6" stroke-width="5" stroke-linecap="round"/>
-    <text x="111" y="78" fill="#80edc4" font-size="17" font-weight="700" letter-spacing="3">AGENT SKILL  /  02</text>
+    <text x="111" y="78" fill="#80edc4" font-size="17" font-weight="700" letter-spacing="3">AI CODING SKILL</text>
     <text x="52" y="150" font-weight="700" font-size="54" letter-spacing="-2" fill="#f5f8ff">Clarify by Example</text>
-    <text x="55" y="201" font-size="24" fill="#c8d4e8">One decision. One test that proves it.</text>
+    <text x="55" y="201" font-size="24" fill="#c8d4e8">Turn a vague ticket into a regression test.</text>
     <g stroke-width="3" fill="none">
       <path d="M784 145h30q20 0 20-20V94q0-18 18-18h31" stroke="#8293ae"/>
       <path d="M784 145h30q20 0 20 20v31q0 18 18 18h31" stroke="#65e5b6"/>

@@ -1,6 +1,6 @@
 # Getting from a first try to a second ticket
 
-15 December 2026 · Research and launch plan
+[Install the skill](install.md) · [Report your first experience](https://github.com/Afnan-0206/clarify-by-examples/issues/new?template=first_try.md)
 
 **Start with developers reviewing a small AI-generated fix.** Give them a way to catch a plausible misunderstanding in one minute. A reviewer can reuse the exact input in a pull request, and a product owner can settle it without reading code.
 
@@ -19,11 +19,11 @@ GitHub CLI installed the private v2.0.0 release into four isolated Windows proje
 
 The [browser demo](index.html) runs six possible decisions across three tickets. Chrome checks covered phone and desktop widths, prompt copying, correct pass/fail pairs and absence of network requests. The demo is deterministic. It cannot measure model reliability.
 
-## Private pilot
+## Run a small usability study
 
-GitHub reported zero recent views and clones at the initial check. This new private repository has no useful adoption baseline yet. The [traffic report](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository) covers a rolling 14 days. Downloads and clones cannot establish active use.
+Use the [GitHub traffic report](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository) for discovery signals. Ask participants directly about repeat use. Downloads and clones alone cannot establish it.
 
-1. Invite five authorized testers who work with imports, reports or checkout logic. Include a reviewer and someone who writes tickets. Use synthetic data first.
+1. Invite five testers who work with imports, reports or checkout logic. Include a reviewer and someone who writes tickets. Use synthetic data first.
 2. Ask each person to choose a demo rule, then try one unresolved ticket and one with a documented rule in an approved project. Record whether setup worked, time to a useful check, unnecessary questions, and whether the check exposes a plausible bug.
 3. Compare against the short prompt on comparable unseen tasks in fresh sessions with the same model and tools. Alternate which condition goes first. Have a reviewer who cannot see the condition grade the expected result against a rule fixed beforehand.
 4. After seven days, ask whether they used it again without prompting. Count people who tried, succeeded and returned separately. Collect only voluntary anonymized feedback. Exclude maintainer checks.
@@ -31,18 +31,8 @@ GitHub reported zero recent views and clones at the initial check. This new priv
 
 [Open the optional feedback form](https://github.com/Afnan-0206/clarify-by-examples/issues/new?template=first_try.md)
 
-## Public launch checklist
+## Testing the current version
 
-Keep these steps on hold while the repository is private.
+Keep v3 results separate from the original v2 pilot. Record the assistant version, operating system, skill revision and installation scope. Check file placement and actual invocation separately. If the assistant gives a useful answer but does not expose whether it loaded the skill, mark activation as unconfirmed.
 
-- Confirm ownership and reuse terms, review the entire history and assets for confidential content, and get explicit approval for public visibility. See [GitHub's licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
-- Once approved, test an anonymous download. Serve the standalone demo from an approved static site and put its URL in the project About field. Keep the ZIP for offline use.
-- Keep the `agent-skills` topic, standard directory and tagged releases. Run [GitHub skill validation](https://cli.github.com/manual/gh_skill_publish) with `gh skill publish --dry-run`. Current validation recommends license metadata.
-- After public access is confirmed, test `npx skills add Afnan-0206/clarify-by-examples --skill clarify-by-example --list` and the actual install in a clean project before adding that route to the README. The [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) is optional. [Skills.sh](https://www.skills.sh/docs/faq) describes discovery through aggregate installation telemetry. GitHub CLI downloads alone cannot establish a listing there.
-- Share one worked example with a relevant developer community that allows self-promotion. Disclose authorship and ask for counterexamples. Review referrals and feedback after one week. Choose follow-up topics from actual failures.
-
-### Draft introduction for an approved launch
-
-> Two implementations pass the same test. A is newer than B and comes first in the file. Both “keep first” and “keep newest” return A. Now reverse the file. Which record should survive?
->
-> I built Clarify by Example to find that second input before a coding assistant commits to a rule. Try the offline demo or paste the short prompt in the [README](https://github.com/Afnan-0206/clarify-by-examples). What is a small change in input that exposed a bug in your project?
+Include one documented rule where another question would waste time. For an ambiguous ticket, capture the question, the confirmed rule and whether the resulting test rejects a plausible incorrect implementation. Record missing evidence and negative results alongside successful trials.

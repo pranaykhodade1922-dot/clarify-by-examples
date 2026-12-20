@@ -34,10 +34,17 @@ test('relative links resolve and installed skill links stay inside the package',
     ...readdirSync(root).filter(f=>f.endsWith('.md')).map(f=>join(root,f))]
   for (const file of files) {
     for (const [,url] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
-      if (/^(https?:|#)/.test(url)) continue
-      const path=resolve(dirname(file),decodeURIComponent(url.split('#')[0]))
+      if (/^https?:/.test(url)) continue
+      const [target, fragment] = url.split('#')
+      const path=target ? resolve(dirname(file),decodeURIComponent(target)) : file
       const base=file.startsWith(skill+sep) ? skill : root
       assert(!relative(base,path).startsWith('..') && existsSync(path),file+' -> '+url)
+      if (fragment && path.endsWith('.md')) {
+        // The guides link to simple, unique ATX headings.
+        const headings = [...read(path).matchAll(/^#{1,6} +(.+)$/gm)]
+          .map(([,title]) => title.trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu,'').replaceAll(' ','-'))
+        assert(headings.includes(decodeURIComponent(fragment)),file+' -> '+url)
+      }
     }
   }
 })
