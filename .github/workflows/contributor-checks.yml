@@ -1,7 +1,7 @@
 name: Contributor checks
 on:
   issues:
-    types: [opened, edited, labeled]
+    types: [opened, edited]
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
 
