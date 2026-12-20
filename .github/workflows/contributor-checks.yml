@@ -1,0 +1,61 @@
+name: Contributor checks
+on:
+  issues:
+    types: [opened, edited, labeled]
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  issues: read
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || contains(github.event.issue.labels.*.name, 'contributor task')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check task instructions or linked pull request evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH))
+          const errors = []
+          function checkTask(issue) {
+            const body = issue.body || ''
+            for (const heading of ['Why', 'Steps', 'Acceptance criteria', 'Verification']) {
+              const section = body.split(/^## /m).find(s => s.startsWith(heading + '\n'))
+              if (!section?.slice(heading.length).trim()) errors.push('Missing section: ' + heading)
+              if (heading === 'Acceptance criteria' && (section?.match(/^- \[[ xX]\] \S/gm) || []).length < 2)
+                errors.push('Include at least two acceptance checkboxes')
+            }
+            if (!body.includes('CONTRIBUTING.md')) errors.push('Link the contribution guide')
+          }
+          async function run() {
+            if (event.issue) {
+              checkTask({...event.issue, body: event.issue.body?.replaceAll('\r','')})
+            } else {
+              const body = (event.pull_request.body || '').replaceAll('\r','').replace(/<!--[\s\S]*?-->/g,'')
+              const ids = [...new Set(Array.from(body.matchAll(/^\s*(?:closes|fixes|resolves)\s+#([1-9]\d*)\b/gim),m=>m[1]))]
+              if (!ids.length) return console.log('No local closing reference. Standard project checks still apply.')
+              if (ids.length > 5) throw Error('Limit closing references to five per PR')
+              for (const id of ids) {
+                const response = await fetch(process.env.GITHUB_API_URL+'/repos/'+process.env.GITHUB_REPOSITORY+'/issues/'+id,
+                  {headers:{Authorization:'Bearer '+process.env.GH_TOKEN}})
+                if (!response.ok) throw Error('Cannot verify issue #'+id+' (HTTP '+response.status+')')
+                const issue = await response.json()
+                if (issue.pull_request) errors.push('#'+id+' is a pull request')
+                if (!issue.labels.some(l=>l.name==='contributor task')) continue
+                for (const heading of ['Example','Verification']) {
+                  const section = body.split(/^## /m).find(s=>s.trimStart().startsWith(heading+'\n'))
+                  if (!section?.slice(heading.length).trim()) errors.push('Describe your '+heading+' under ## '+heading)
+                }
+              }
+            }
+            if (errors.length) throw Error(errors.join('\n'))
+            console.log('Structure verified. Review behavior and test evidence manually.')
+          }
+          run().catch(e=>{ console.error(e.message); process.exitCode=1 })
+          NODE

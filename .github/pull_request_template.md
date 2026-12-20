@@ -1,11 +1,11 @@
 ## What does this change?
 
-Describe the user-visible difference and link the relevant issue if one exists.
+<!-- Describe the change. For a task, put Closes #123 on a separate line using the actual issue number. -->
 
 ## Example
 
-Show the smallest input that distinguishes the new behavior from the old one.
+<!-- Give the smallest distinguishing input and expected outcome, or a before/after documentation example. -->
 
 ## Verification
 
-List what ran, what stayed unchanged and any unverified assumptions. Remove credentials and private data.
+<!-- Include commands and results or manual steps, what stayed unchanged and remaining gaps. Omit private data. -->
