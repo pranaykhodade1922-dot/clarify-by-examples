@@ -33,3 +33,21 @@ Record confirmed rules in the existing project style. With no established format
 Use a stable feature key, synthetic data and real references only. Include a test path or verification status when known. Exclude credentials, personal data, guessed defaults and unrelated notes. A saved check describes a past result. Rerun it before claiming current verification.
 
 Check the latest entry before appending. If the same active rule already exists, reuse it. For an authorized change, add a scoped replacement that explicitly names the older entry it supersedes. Keep unrelated text, historical decisions and other versions intact. Report the changed path or any write failure. Do not claim persistence after only proposing text.
+
+## Validate a directory before committing
+
+From the repository root, run the following command with Node.js 22 or newer.
+
+```sh
+node skills/clarify-by-example/scripts/validate-decisions.mjs "docs/clarify"
+```
+
+You can also use the absolute path to [the validator](../scripts/validate-decisions.mjs)
+from another working directory. It checks regular `.json` files directly inside
+the folder in filename order, skipping subdirectories and symlinks. Files keep
+their original contents. Each decision must have a unique ID.
+
+Exit code 0 means at least one file passed and none failed. Code 1 means there
+were no matching files, a file failed validation or a decision ID was repeated.
+Code 2 means the directory could not be read or the arguments were invalid.
+Diagnostics list filenames and categories without quoting decision values.
