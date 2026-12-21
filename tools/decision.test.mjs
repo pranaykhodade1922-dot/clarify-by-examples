@@ -36,3 +36,39 @@ test('actual runner rejects page-only and same-count wrong IDs', () => {
     assert.match(result.stdout,/ERR_ASSERTION/)
   }
 })
+test('preserve valid falsy expected values', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'decision-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const path = join(dir, 'example.json')
+
+  const decision = {
+    id: 'falsy-values',
+    rule: 'Preserve valid falsy values',
+    cases: [
+      { name: 'false value', input: 'a', expected: false },
+      { name: 'zero value', input: 'b', expected: 0 },
+      { name: 'null value', input: 'c', expected: null },
+      { name: 'empty string', input: 'd', expected: '' }
+    ]
+  }
+
+  writeFileSync(path, JSON.stringify(decision))
+  assert.deepStrictEqual(readDecision(path), decision)
+})
+
+test('reject missing expected field', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'decision-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const path = join(dir, 'example.json')
+
+  writeFileSync(path, JSON.stringify({
+    id: 'missing-expected',
+    rule: 'Expected field is required',
+    cases: [
+      { name: 'valid case', input: 'a', expected: false },
+      { name: 'missing case', input: 'b' }
+    ]
+  }))
+
+  assert.throws(() => readDecision(path), /requires exactly/)
+})
