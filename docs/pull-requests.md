@@ -1,8 +1,18 @@
 # Review a saved decision
 
-This repository runs the export tests on Windows and Linux. On pull requests it also reads the original export JSON from the base commit and tests the proposed function against it. A changed expectation in the PR cannot by itself make an incompatible export pass. A new fixture has no baseline yet.
+This repository runs the export tests on Windows and Linux. On pull requests it also reads the original export and contacts JSON from the base commit and tests each proposed function against it. A changed expectation in the PR cannot by itself make an incompatible export pass. A new fixture has no baseline yet.
 
-Reproduce locally from the repository root with `node tools/review-export.mjs <full-base-sha>` after fetching the base branch. The script reads only the named JSON file from that commit. Test code runs from the checkout. Review changes to test helpers and workflows like any other code.
+Reproduce locally from the repository root with `node tools/review-export.mjs <full-base-sha>` after fetching the base branch. The script reads only the named JSON files from that commit. Test code runs from the checkout. Review changes to test helpers and workflows like any other code.
+
+## Register another rule
+
+Add a synthetic decision and an adapter under `skills/clarify-by-example/examples/`.
+Import the adapter in [review-export.mjs](../tools/review-export.mjs) and append a
+fixed filename and function pair to `adapters`. Keep filenames and functions in
+reviewed code. The base revision supplies only data. No new permissions or workflow
+changes are needed. On the first PR inspect the new fixture manually. Existing
+rules still run, and later PRs replay the saved expectations even if the current
+fixture changes alongside the code.
 
 ## Use in another repository
 
