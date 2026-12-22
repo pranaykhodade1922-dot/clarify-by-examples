@@ -14,7 +14,8 @@ export function readDecision(path) {
         (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
       throw new Error('Use strings for large identifiers and exact decimals')
     }
-    return value
+    // Match JSON serialization in the offline playground.
+    return value === 0 ? 0 : value
   })
   fields(decision, 'id rule cases', 'Decision')
   if (!/^[a-z][a-z0-9._-]{0,95}$/.test(String(decision.id)) ||
