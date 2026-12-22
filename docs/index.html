@@ -142,6 +142,24 @@ const tickets = [
     expected:[0,950],show:cents=>'$'+(cents/100).toFixed(2)+' off',
     checks:['Apply no discount. Total $100.00.','Discount goods by $9.50. Total $90.50.'],
     guard:'With $100 in goods and $5 shipping, both rules give a $95 total.'
+  },
+  {
+    label:'End date',title:'“Include orders through June 1.”',
+    setup:'All times are UTC. Order A is at 00:00 on June 1, B at 18:30 on June 1 and C at 00:00 on June 2.',
+    question:'Where does the June 1 cutoff fall?',
+    options:['Through midnight at the start','Through the entire day'],
+    data:[
+      {id:'A',at:'2026-06-01T00:00:00Z'},
+      {id:'B',at:'2026-06-01T18:30:00Z'},
+      {id:'C',at:'2026-06-02T00:00:00Z'}
+    ],
+    run:[
+      rows=>rows.filter(row=>row.at<='2026-06-01T00:00:00Z').map(row=>row.id),
+      rows=>rows.filter(row=>row.at<'2026-06-02T00:00:00Z').map(row=>row.id)
+    ],
+    expected:[['A'],['A','B']],show:ids=>'includes '+ids.join(', '),
+    checks:['Include only A, at or before June 1 00:00 UTC.','Include A and B, strictly before June 2 00:00 UTC.'],
+    guard:'Always exclude C at the start of June 2 UTC.'
   }
 ]
 
