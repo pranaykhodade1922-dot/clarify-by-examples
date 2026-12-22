@@ -144,6 +144,32 @@ const tickets = [
     guard:'With $100 in goods and $5 shipping, both rules give a $95 total.'
   }
 ]
+
+// Compare after the form trims the ID and rule. JSON writes both signs of zero as 0.
+function validHeader(id,rule){
+  return typeof id==='string'&&/^[a-z][a-z0-9._-]{0,95}$/.test(id)&&typeof rule==='string'&&rule.trim().length>0
+}
+function parseCases(text){
+  return JSON.parse(text,(_,v)=>{
+    if(typeof v==='number'&&(!Number.isFinite(v)||(Number.isInteger(v)&&!Number.isSafeInteger(v)))) throw Error('Use strings for large IDs.')
+    return v===0?0:v
+  })
+}
+function validateDecision(record){
+  if(!record||Object.keys(record).sort().join()!=='cases,id,rule') throw Error('Unexpected decision fields.')
+  const {id,rule,cases}=record
+  if(!validHeader(id,rule)) throw Error('Invalid ID or rule.')
+  const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
+    Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
+    Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k])))
+  if(!Array.isArray(cases)||cases.length<2) throw Error('Add an example and a control.')
+  cases.forEach((c,i)=>{
+    if(!c||Object.keys(c).sort().join()!=='expected,input,name'||typeof c.name!=='string'||!c.name.trim()||/[\r\n]/.test(c.name)||
+       !Object.hasOwn(c,'expected')||!Object.hasOwn(c,'input')) throw Error('Each case needs a single-line name, input and expected result.')
+    if(cases.slice(0,i).some(p=>p.name.trim()===c.name.trim()||same(p.input,c.input))) throw Error('Use distinct names and inputs. Check for conflicting answers.')
+  })
+  return record
+}
 </script>
 <script>
 const get = selector=>document.querySelector(selector)
@@ -242,25 +268,14 @@ get('#save').onclick=()=>{
   clearCasesError()
   const id=get('#key').value.trim()
   const rule=get('#rule').value.trim()
-  if(!/^[a-z][a-z0-9._-]{0,95}$/.test(id)||!rule){
+  if(!validHeader(id,rule)){
     message.textContent='Confirm the rule and enter a lowercase ID such as contacts.merge.v1.'
     return
   }
   let cases
   try{
-    cases=JSON.parse(casesField.value,(_,v)=>{
-      if(typeof v==='number'&&(!Number.isFinite(v)||(Number.isInteger(v)&&!Number.isSafeInteger(v)))) throw Error('Use strings for large IDs.')
-      return v
-    })
-    const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
-      Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
-      Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k])))
-    if(!Array.isArray(cases)||cases.length<2) throw Error('Add an example and a control.')
-    cases.forEach((c,i)=>{
-      if(!c||Object.keys(c).sort().join()!=='expected,input,name'||typeof c.name!=='string'||!c.name.trim()||/[\r\n]/.test(c.name)||
-         !Object.hasOwn(c,'expected')||!Object.hasOwn(c,'input')) throw Error('Each case needs a single-line name, input and expected result.')
-      if(cases.slice(0,i).some(p=>p.name.trim()===c.name.trim()||same(p.input,c.input))) throw Error('Use distinct names and inputs. Check for conflicting answers.')
-    })
+    cases=parseCases(casesField.value)
+    validateDecision({id,rule,cases})
   }catch(error){
     casesField.setAttribute('aria-invalid','true')
     casesError.textContent=error instanceof SyntaxError ? 'Invalid JSON. Check quotes, commas and brackets.' : error.message

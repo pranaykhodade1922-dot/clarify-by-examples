@@ -1,4 +1,7 @@
 import test from 'node:test'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { readDecision } from '../skills/clarify-by-example/scripts/decision.mjs'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -19,6 +22,46 @@ test('skill identity and release version agree with discovery metadata', () => {
   assert(header.includes('version: "'+manifest.version+'"'))
   assert.match(header,/^description: .{30,1024}$/m)
   assert(read(join(skill,'agents','openai.yaml')).includes('$'+manifest.name))
+})
+
+test('browser and Node agree on saved decisions', t => {
+  const dir = mkdtempSync(join(tmpdir(),'parity-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const file = join(dir,'decision.json')
+  const source = read(join(root,'docs','index.html')).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const browser = runInNewContext(source + '\ntext => validateDecision(parseCases(text))')
+  const first = {name:'first',input:{a:1,b:false},expected:null}
+  const second = {name:'second',input:0,expected:false}
+  const sample = {id:'test',rule:'Preserve order',cases:[first,second]}
+  const pair = change => ({cases:[first,{...second,...change}]})
+  for (const [label,change,valid] of [
+    ['falsy values',{},true],
+    ['empty string',pair({expected:''}),true],
+    ['longest ID',{id:'a'.repeat(96)},true],
+    ['negative zero output',pair({expected:'ZERO'}),true],
+    ['signed zero collision',{cases:[{...first,input:'ZERO'},second]},false],
+    ['extra field',{extra:1},false],
+    ['extra case field',pair({extra:1}),false],
+    ['missing expected',pair({expected:undefined}),false],
+    ['key order',pair({input:{b:false,a:1}}),false],
+    ['duplicate input',pair({input:first.input,expected:null}),false],
+    ['unsafe integer',pair({input:[2**53]}),false],
+    ['long ID',{id:'a'.repeat(97)},false],
+    ['blank rule',{rule:' '},false],
+    ['duplicate name',pair({name:' first '}),false],
+    ['multiline name',pair({name:'two\nlines'}),false]
+  ]) {
+    const text = JSON.stringify({...sample,...change}).replace('"ZERO"','-0')
+    writeFileSync(file,text)
+    if (valid) {
+      const record = browser(text)
+      assert.deepEqual(readDecision(file),JSON.parse(JSON.stringify(record)),label)
+      assert.equal(Object.is(record.cases[1].expected,-0),false,label)
+    } else {
+      assert.throws(()=>browser(text),undefined,label)
+      assert.throws(()=>readDecision(file),undefined,label)
+    }
+  }
 })
 
 function docs(dir) {
