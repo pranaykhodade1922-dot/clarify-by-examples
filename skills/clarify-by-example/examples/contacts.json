@@ -1,0 +1,21 @@
+{
+  "id": "contacts.merge.v1",
+  "rule": "Keep the first ID for each email in file order.",
+  "cases": [
+    {
+      "name": "First in file",
+      "input": [{"id":"A","email":"team@example.org"},{"id":"B","email":"team@example.org"}],
+      "expected": ["A"]
+    },
+    {
+      "name": "Reversed rows",
+      "input": [{"id":"B","email":"team@example.org"},{"id":"A","email":"team@example.org"}],
+      "expected": ["B"]
+    },
+    {
+      "name": "Unique contact survives",
+      "input": [{"id":"C","email":"other@example.org"}],
+      "expected": ["C"]
+    }
+  ]
+}
