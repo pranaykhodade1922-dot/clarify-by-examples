@@ -18,8 +18,8 @@ export function readDecision(path) {
     return value === 0 ? 0 : value
   })
   fields(decision, 'id rule cases', 'Decision')
-  if (!/^[a-z][a-z0-9._-]{0,95}$/.test(String(decision.id)) ||
-      typeof decision.id !== 'string' || typeof decision.rule !== 'string' ||
+  if (typeof decision.id !== 'string' || !/^[a-z][a-z0-9._-]{0,95}$/.test(decision.id) ||
+      typeof decision.rule !== 'string' ||
       !decision.rule.trim()) throw new Error('Provide a stable id and a confirmed rule')
   if (!Array.isArray(decision.cases) || decision.cases.length < 2) {
     throw new Error('Include a distinguishing example and a nearby control')

@@ -38,6 +38,7 @@ test('browser and Node agree on saved decisions', t => {
     ['falsy values',{},true],
     ['empty string',pair({expected:''}),true],
     ['longest ID',{id:'a'.repeat(96)},true],
+    ['non-string ID',{id:{toString:0}},false],
     ['negative zero output',pair({expected:'ZERO'}),true],
     ['signed zero collision',{cases:[{...first,input:'ZERO'},second]},false],
     ['extra field',{extra:1},false],
@@ -120,5 +121,29 @@ test('each browser demo choice selects exactly one implementation', () => {
       assert(t.checks[j] && t.guard)
     }
     assert.equal(t.run.length,2)
+  }
+})
+
+test('every downloaded sample loads in Node and rejects the competing rule', t => {
+  const dir=mkdtempSync(join(tmpdir(),'sample-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const html=read(join(root,'docs','index.html'))
+  const source=html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const demo=runInNewContext(source+'\n;({tickets,decisionFor,checkChoice})')
+  for (const ticket of demo.tickets) {
+    assert.throws(()=>demo.decisionFor(ticket),/Choose a rule/)
+    for (const choice of [0,1]) {
+      const file=join(dir,'case.json')
+      const record=demo.decisionFor(ticket,choice)
+      writeFileSync(file,JSON.stringify(record))
+      const saved=readDecision(file)
+      assert(saved.cases.length>=2)
+      for(const item of saved.cases) {
+        const actual=ticket.run[choice](item.input)
+        assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)),item.expected)
+      }
+      assert(demo.checkChoice(ticket,choice,ticket.run[choice]).every(c=>c.pass))
+      assert.equal(demo.checkChoice(ticket,choice,ticket.run[1-choice])[0].pass,false)
+    }
   }
 })
