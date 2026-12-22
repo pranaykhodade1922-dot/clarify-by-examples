@@ -63,7 +63,8 @@ test('each browser demo choice selects exactly one implementation', () => {
   const expected = [
     ['32 rows','10 rows'],
     ['keeps B','keeps A'],
-    ['$0.00 off','$9.50 off']
+    ['$0.00 off','$9.50 off'],
+    ['includes A','includes A, B']
   ]
   assert.equal(tickets.length,expected.length)
   for (const [i,t] of tickets.entries()) {
