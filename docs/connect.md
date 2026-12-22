@@ -33,6 +33,8 @@ test.each(decision.cases)('$name', async ({ input, expected }) => {
 
 ## Pytest
 
+Run the [standalone Python example](../examples/python/README.md) to test the shared export decision before adapting the contacts snippet below.
+
 Adapt the import and data shape for your project. This example assumes a test file directly under `tests/` and contacts represented by dictionaries.
 
 ```python
