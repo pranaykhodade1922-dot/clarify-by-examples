@@ -17,7 +17,7 @@
 
 GitHub CLI installed the private v2.0.0 release into four isolated Windows projects. Codex, Cursor and GitHub Copilot used `.agents/skills/clarify-by-example`. Claude Code used `.claude/skills/clarify-by-example`. This verifies file placement. Automatic activation, model behavior and host-specific permissions need separate in-editor testing.
 
-The [browser demo](index.html) runs six possible decisions across three tickets. Chrome checks covered phone and desktop widths, prompt copying, correct pass/fail pairs and absence of network requests. The demo is deterministic. It cannot measure model reliability.
+The [browser demo](index.html) runs eight possible decisions across four tickets. Chrome checks covered phone and desktop widths, prompt copying, correct pass/fail pairs and absence of network requests. The demo is deterministic. It cannot measure model reliability.
 
 ## Run a small usability study
 
@@ -32,6 +32,8 @@ Use the [GitHub traffic report](https://docs.github.com/en/repositories/viewing-
 [Open the optional feedback form](https://github.com/Afnan-0206/clarify-by-examples/issues/new?template=first_try.md)
 
 ## Testing the current version
+
+Use the [behavior scenarios](behavior.md) to test ambiguous replies, corrections, changing scope and missed regressions.
 
 Keep v3 results separate from the original v2 pilot. Record the assistant version, operating system, skill revision and installation scope. Check file placement and actual invocation separately. If the assistant gives a useful answer but does not expose whether it loaded the skill, mark activation as unconfirmed.
 

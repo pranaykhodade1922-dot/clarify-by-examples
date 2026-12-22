@@ -21,7 +21,7 @@ A customer reports missing orders in a CSV. Both implementations produce a valid
 
 Checking the row count alone would miss a duplicate that replaced a valid order.
 
-**[Download the offline playground](https://github.com/Afnan-0206/clarify-by-examples/raw/refs/heads/main/docs/index.html)** and open the saved HTML file in a browser. Choose a rule to see which implementation passes. Try exports, duplicate contacts or discounts. The [playground source](docs/index.html) runs locally without a model or account. Custom tickets generate prompts for your assistant.
+**[Download the offline playground](https://github.com/Afnan-0206/clarify-by-examples/raw/refs/heads/main/docs/index.html)** and open the saved HTML file in a browser. Choose a rule to see which implementation passes. Try exports, duplicate contacts, discounts or UTC end dates. Choose **Not sure yet?** to get an evidence-seeking prompt, or pick a rule and download its test cases. The [playground source](docs/index.html) runs locally without a model or account. Expand **Try your own ticket** to prepare a question or write a test brief in plain language. JSON is optional.
 
 <details>
 <summary>Try the method in any chat without downloading anything</summary>
@@ -40,7 +40,7 @@ If the newest contact wins, both orders keep A. If the first row wins, reversing
 
 ## Install
 
-Pick your assistant in the **[installation guide](docs/install.md)**. It includes copyable commands for the v3 snapshot and a manual option. The skill itself needs no Node.js installation.
+Pick your assistant in the **[installation guide](docs/install.md)**. It includes copyable commands for the v3.1 snapshot and a manual option. The skill itself needs no Node.js installation.
 
 | Assistant | Suggested scope | Setup |
 | --- | --- | --- |
@@ -73,11 +73,13 @@ cd clarify-by-examples
 npm run regression
 ```
 
-Expect three passing [export cases](skills/clarify-by-example/examples/export.json). Run `npm run demo` to see a different example where reversing a contact import exposes a bug. The first failure in that demo is intentional.
+Expect six passing cases across [exports](skills/clarify-by-example/examples/export.json) and [contacts](skills/clarify-by-example/examples/contacts.json). Run `npm run demo` to see a different example where reversing a contact import exposes a bug. The first failure in that demo is intentional.
 
 To keep a rule across edits, ask the assistant to save the confirmed examples in `docs/clarify/` and connect them to the real feature. Saving decisions is optional. Your project needs its own tests to enforce them.
 
 [Connect a project test](docs/connect.md) · [Check pull requests](docs/pull-requests.md) · [How decisions are stored](skills/clarify-by-example/references/decisions.md)
+
+Validate a folder of saved decision files with `npm run decisions -- docs/clarify` after creating it. This checks file structure and duplicate IDs. Connect your own test adapter to verify behavior.
 
 ## Pick a mode
 
@@ -95,7 +97,7 @@ The assistant can infer the mode, or you can name one in your request.
 
 - **Examples** · [API retries](skills/clarify-by-example/examples/api-requirements.md) · [Customer imports](skills/clarify-by-example/examples/database-requirements.md) · [Discounts](skills/clarify-by-example/examples/business-logic.md) · [Shared queries](skills/clarify-by-example/examples/shared-query.md)
 - **Internals** · [Skill instructions](skills/clarify-by-example/SKILL.md) · [Compare competing rules](skills/clarify-by-example/references/compare.md) · [Research](RESEARCH.md)
-- **Evidence** · [Pilot results](evaluations/RESULTS.md) · [Evaluation protocol](evaluations/protocol.md) · [Compatibility checks](docs/adoption.md#what-we-tested)
+- **Evidence** · [Human behavior and edge cases](docs/behavior.md) · [Pilot results](evaluations/RESULTS.md) · [Evaluation protocol](evaluations/protocol.md) · [Compatibility checks](docs/adoption.md#what-we-tested)
 
 The v2 pilot passed 100 of 100 synthetic tickets, compared with 99 for a short prompt and 98 for the baseline. Those tickets helped tune v2. The results do not establish v3 performance on new projects.
 

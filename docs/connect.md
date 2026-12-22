@@ -1,7 +1,7 @@
 # From a confirmed example to a project test
 
 1. Open the [playground](index.html) locally. Expand **Try your own ticket** and prepare a prompt. Paste the prompt into your assistant and settle the missing decision.
-2. Enter a stable ID such as `contacts.merge.v1`, the confirmed rule, and synthetic examples. Replace the sample cases for your own feature. Download the JSON into `docs/clarify/`. The ticket itself is omitted.
+2. Enter the confirmed rule. For a plain-language brief, add the expected outcome and what must stay unchanged. For a runnable fixture, expand **Save structured test cases**, supply an ID such as `contacts.merge.v1` and enter synthetic JSON examples. Download the file into `docs/clarify/`. The ticket and free-text examples are omitted.
 3. Check that the first example distinguishes competing rules. Add a control that must keep working. For example, reverse the contact order to distinguish the first record from the newest. Confirm that a unique contact survives.
 4. Connect your existing test framework to the real function. Compare exactly the output specified by the rule. If order is irrelevant, normalize it explicitly on both sides without removing duplicates.
 
